@@ -7,10 +7,20 @@
 import sys
 from pathlib import Path
 
-import duckdb
+try:
+    import duckdb
+except ModuleNotFoundError:
+    ROOT = Path(__file__).resolve().parent.parent
+    venv_python = ROOT / ".venv" / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
+    if venv_python.exists():
+        import os
+
+        os.execv(str(venv_python), [str(venv_python), str(Path(__file__).resolve()), *sys.argv[1:]])
+    sys.exit("ไม่พบ duckdb กรุณาเปิด .venv แล้วรัน: pip install -r requirements.txt")
 
 # ให้พิมพ์ภาษาไทยได้บน Windows ทุกรุ่น
-sys.stdout.reconfigure(encoding="utf-8")
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
 
 ROOT = Path(__file__).resolve().parent.parent
 DB_PATH = ROOT / "northwind_dw.duckdb"
@@ -21,14 +31,26 @@ def main() -> None:
         sys.exit(__doc__)
 
     arg = sys.argv[1]
-    sql = Path(arg).read_text(encoding="utf-8") if arg.endswith(".sql") else arg
+    sql_path = Path(arg)
+    try:
+        sql = sql_path.read_text(encoding="utf-8") if sql_path.suffix.lower() == ".sql" else arg
+    except (OSError, UnicodeDecodeError) as exc:
+        sys.exit(f"อ่านไฟล์ SQL ไม่สำเร็จ: {exc}")
+    if not DB_PATH.exists():
+        sys.exit(f"ไม่พบฐานข้อมูล: {DB_PATH}")
 
     # read_only=True: เปิดอ่านอย่างเดียว จึงไม่ไปล็อกไฟล์ขณะที่โปรแกรมอื่นใช้งานอยู่
     con = duckdb.connect(str(DB_PATH), read_only=True)
-    result = con.execute(sql)
-    columns = [d[0] for d in result.description]
-    rows = result.fetchall()
-    con.close()
+    try:
+        result = con.execute(sql)
+        if result.description is None:
+            sys.exit("คำสั่งนี้ไม่ได้ส่งคืนตารางข้อมูล")
+        columns = [d[0] for d in result.description]
+        rows = result.fetchall()
+    except duckdb.Error as exc:
+        sys.exit(f"รัน SQL ไม่สำเร็จ: {exc}")
+    finally:
+        con.close()
 
     cells = [[("" if v is None else str(v)) for v in row] for row in rows]
     widths = [max([len(c)] + [len(r[i]) for r in cells]) for i, c in enumerate(columns)]
