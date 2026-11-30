@@ -4,7 +4,10 @@
 `python -m venv .venv`
 
 ```python
-python -m venv .venv
+#run these every time for CODESPACE
+python -m venv .venv #create python env.
+source .venv/bin/activate #activate python env
 pip install -r requirements.txt
+python scripts/data_extract.py
 
 print("Hello World")
