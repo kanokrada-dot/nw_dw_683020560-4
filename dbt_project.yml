@@ -1,3 +1,4 @@
+#ชื่อโปรเจค
 name: northwind_dw
 version: "1.0.0"
 profile: northwind_dw
@@ -13,8 +14,8 @@ target-path: "target"
 clean-targets: ["target", "dbt_packages"]
 
 models:
-  northwind_dw:
-    staging:
+  northwind_dw:                 #ชื่อโปรเจค
+    staging:                    #โฟลเดอร์ที่อยู๋ในโมเดล
       +schema: staging          # ชั้นพักข้อมูล: เปลี่ยนชื่อคอลัมน์ แปลงชนิดข้อมูล
       +materialized: view
     warehouse:
