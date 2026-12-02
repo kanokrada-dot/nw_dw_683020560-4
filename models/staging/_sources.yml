@@ -13,3 +13,13 @@ sources:
       description: ผู้ส่ง
     - name: employees
       description: พนักงาน
+    - name: orders
+      description: ออเดอร์
+    - name: legacy_orders
+      description: ออเดอร์จากระบบเดิม
+    - name: legacy_order_details
+      description: รายละเอียดสินค้าในออเดอร์จากระบบเดิม
+    - name: order_detail
+      description: รายละเอียดสินค้าในออเดอร์
+    - name: products
+      description: สินค้า
