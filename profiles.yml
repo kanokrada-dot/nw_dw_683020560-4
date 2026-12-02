@@ -6,3 +6,8 @@ northwind_dw:
       type: duckdb
       path: northwind_dw.duckdb
       threads: 1
+
+
+
+
+
