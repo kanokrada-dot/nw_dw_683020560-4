@@ -1,16 +1,21 @@
-WITH product as{
-    select * from{{ref('stg_products')}}
-}
-suppliers as {
-     select * from{{ref('stg_suppliers')}}
-}
+with product as (
+    select *
+    from {{ ref('stg_products') }}
+),
+
+suppliers as (
+    select *
+    from {{ ref('stg_suppliers') }}
+)
 
 select
+    row_number() over (order by p.product_id) as product_key,
     p.product_id,
     p.product_code,
     p.product_name,
     p.description,
-    coalesce(s.supplier_company, 'N/A') as suppiler_company
+    p.supplier_id,
+    coalesce(s.supplier_company, 'N/A') as supplier_company,
     p.standard_cost,
     p.list_price,
     p.reorder_level,
@@ -19,7 +24,8 @@ select
     p.discontinued,
     p.minimum_reorder_quantity,
     p.category,
-    p.attachments
+    p.attachments,
     current_timestamp as insertion_timestamp
-from products p
-left join suppliers s on s.suppliers=p.products    
+from product as p
+left join suppliers as s
+    on s.supplier_id = p.supplier_id
