@@ -1,27 +1,14 @@
-with shippers as (
-    select
-        cast(shipper_id as integer) as shipper_id,
-        shipper_company
-    from {{ ref('stg_shippers') }}
-),
-
-unknown_shipper as (
-    select
-        0 as shipper_key,
-        0 as shipper_id,
-        'Unknown' as shipper_company,
-        current_timestamp as insertion_timestamp
-),
-
-known_shippers as (
-    select
-        shipper_id as shipper_key,
-        shipper_id,
-        shipper_company,
-        current_timestamp as insertion_timestamp
-    from shippers
-)
-
-select * from unknown_shipper
+select
+row_number() over (order by shipper_id) as shipper_key, -- surrogate key
+    shipper_id, -- natural key
+    shipper_company,
+    current_timestamp as insertion_timestamp
+from {{ ref('stg_shippers') }}
 union all
-select * from known_shippers
+select
+    0 as shipper_key,
+    null as shipper_id,
+    'Unknow' as shipper_company,
+    current_timestamp as insertion_timestamp
+-- เติมคอลัมน์ที่เหลือให้ครบจํา นวนและเรียงลํา ดับเดียวกับ select ด้านบน
+from {{ ref('stg_shippers') }}
