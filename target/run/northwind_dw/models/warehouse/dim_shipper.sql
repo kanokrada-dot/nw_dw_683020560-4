@@ -19,7 +19,6 @@ select
     'Unknow' as shipper_company,
     current_timestamp as insertion_timestamp
 -- เติมคอลัมน์ที่เหลือให้ครบจํา นวนและเรียงลํา ดับเดียวกับ select ด้านบน
-from "northwind_dw"."main_staging"."stg_shippers"
     );
     
   
