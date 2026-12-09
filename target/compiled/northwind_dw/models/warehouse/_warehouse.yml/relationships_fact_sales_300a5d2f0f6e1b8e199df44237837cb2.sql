@@ -4,13 +4,13 @@
 
 with child as (
     select shipper_key as from_field
-    from "northwind_dw"."warehouse"."fact_sales"
+    from "northwind_dw"."main_warehouse"."fact_sales"
     where shipper_key is not null
 ),
 
 parent as (
     select shipper_key as to_field
-    from "northwind_dw"."warehouse"."dim_shipper"
+    from "northwind_dw"."main_warehouse"."dim_shipper"
 )
 
 select

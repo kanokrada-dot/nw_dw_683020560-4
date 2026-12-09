@@ -2,7 +2,7 @@
     
 
     create  table
-      "northwind_dw"."warehouse"."fact_sales__dbt_tmp"
+      "northwind_dw"."main_warehouse"."fact_sales__dbt_tmp"
   
     
     as (
@@ -95,13 +95,13 @@ from order_details od
 inner join orders o
     on od.source_system = o.source_system
     and od.order_id = o.order_id
-inner join "northwind_dw"."warehouse"."dim_customer" dc
+inner join "northwind_dw"."main_warehouse"."dim_customer" dc
     on o.customer_id = dc.customer_id
-inner join "northwind_dw"."warehouse"."dim_employee" de
+inner join "northwind_dw"."main_warehouse"."dim_employee" de
     on o.employee_id = de.employee_id
-inner join "northwind_dw"."warehouse"."dim_product" dp
+inner join "northwind_dw"."main_warehouse"."dim_product" dp
     on od.product_id = dp.product_id
-left join "northwind_dw"."warehouse"."dim_shipper" ds
+left join "northwind_dw"."main_warehouse"."dim_shipper" ds
     on o.shipper_id = ds.shipper_id
     );
     

@@ -11,12 +11,12 @@ import duckdb
 # ให้พิมพ์ภาษาไทยได้บน Windows ทุกรุ่น
 sys.stdout.reconfigure(encoding="utf-8")
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[1]
 DB_PATH = ROOT / "northwind_dw.duckdb"
 
 # คีย์ที่ต้องไม่ซ้ำและไม่ว่าง (ดูเกณฑ์ทั้งหมดใน CRITERIA.md)
 UNIQUE_KEYS = [
-    ("main_staging.stg_customers", "customer_id"),
+    ("main_staging.stg_customer", "customer_id"),
     ("main_staging.stg_employees", "employee_id"),
     ("main_staging.stg_suppliers", "supplier_id"),
     ("main_staging.stg_products", "product_id"),
@@ -28,7 +28,6 @@ UNIQUE_KEYS = [
     ("main_warehouse.dim_customer", "customer_key"),
     ("main_warehouse.dim_customer", "customer_id"),
     ("main_warehouse.dim_employee", "employee_key"),
-    ("main_warehouse.dim_employee", "employee_key"),
     ("main_warehouse.dim_employee", "employee_id"),
     ("main_warehouse.dim_product", "product_key"),
     ("main_warehouse.dim_product", "product_id"),
@@ -38,7 +37,7 @@ UNIQUE_KEYS = [
 
 # จำนวนแถวที่ควรได้เมื่อทำครบทุกขั้น
 EXPECTED = {
-    "main_staging.stg_customers": 29,
+    "main_staging.stg_customer": 29,
     "main_warehouse.dim_customer": 29,
     "main_warehouse.dim_employee": 9,
     "main_warehouse.dim_product": 45,
@@ -61,7 +60,7 @@ def main() -> None:
         SELECT table_schema, table_name, table_type
         FROM information_schema.tables
         WHERE table_schema IN ('raw', 'main_staging', 'main_warehouse')
-        ORDER BY CASE table_schema WHEN 'raw' THEN 1 WHEN 'staging' THEN 2 ELSE 3 END,
+        ORDER BY CASE table_schema WHEN 'raw' THEN 1 WHEN 'main_staging' THEN 2 ELSE 3 END,
                  table_name
         """
     ).fetchall()
@@ -97,14 +96,14 @@ def main() -> None:
 
     print("\n3) ยอดขายสุทธิ: ต้นทาง เทียบกับ คลัง")
     formula = "SUM(quantity * unit_price * (1 - discount))"
-    src_current = scalar(con, f"SELECT {formula} FROM raw.order_details")
+    src_current = scalar(con, f"SELECT {formula} FROM raw.order_detail")
     src_legacy = scalar(con, f"SELECT {formula} FROM raw.legacy_order_details")
     src = src_current + src_legacy
     dw = scalar(con, "SELECT SUM(net_amount) FROM main_warehouse.fact_sales")
-    print(f"  raw.order_details          {src_current:>14,.2f}")
+    print(f"  raw.order_detail           {src_current:>14,.2f}")
     print(f"  raw.legacy_order_details   {src_legacy:>14,.2f}")
     print(f"  รวม 2 ระบบ                  {src:>14,.2f}")
-    print(f"  warehouse.fact_sales       {dw:>14,.2f}")
+    print(f"  main_warehouse.fact_sales  {dw:>14,.2f}")
     print("  " + ("ตรงกัน" if abs(src - dw) < 0.01 else "ไม่ตรงกัน — ตรวจคีย์ซ้ำใน dimension แล้วตรวจ JOIN และสูตรใน fact_sales"))
 
     print("\n4) คีย์ใน fact_sales ที่ว่าง (ควรเป็น 0 ทุกคอลัมน์)")

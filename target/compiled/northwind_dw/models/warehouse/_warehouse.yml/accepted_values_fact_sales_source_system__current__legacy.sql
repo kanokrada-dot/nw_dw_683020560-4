@@ -8,7 +8,7 @@ with all_values as (
         source_system as value_field,
         count(*) as n_records
 
-    from "northwind_dw"."warehouse"."fact_sales"
+    from "northwind_dw"."main_warehouse"."fact_sales"
     group by source_system
 
 )

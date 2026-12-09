@@ -1,7 +1,7 @@
 """
 รันคำสั่ง SQL กับคลังข้อมูล แล้วพิมพ์ผลเป็นตาราง
 
-    python scripts/query.py "SELECT * FROM warehouse.dim_product LIMIT 5"
+    python scripts/query.py "SELECT * FROM main_warehouse.dim_product LIMIT 5"
     python scripts/query.py queries/q1_revenue_by_category_month.sql
 """
 import sys

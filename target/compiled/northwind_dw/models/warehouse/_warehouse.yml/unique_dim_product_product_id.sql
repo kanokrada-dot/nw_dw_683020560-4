@@ -6,7 +6,7 @@ select
     product_id as unique_field,
     count(*) as n_records
 
-from "northwind_dw"."warehouse"."dim_product"
+from "northwind_dw"."main_warehouse"."dim_product"
 where product_id is not null
 group by product_id
 having count(*) > 1

@@ -5,7 +5,7 @@
 
 
 select product_id
-from "northwind_dw"."warehouse"."dim_product"
+from "northwind_dw"."main_warehouse"."dim_product"
 where product_id is null
 
 

@@ -4,13 +4,13 @@
 
 with child as (
     select order_date_key as from_field
-    from "northwind_dw"."warehouse"."fact_sales"
+    from "northwind_dw"."main_warehouse"."fact_sales"
     where order_date_key is not null
 ),
 
 parent as (
     select date_key as to_field
-    from "northwind_dw"."warehouse"."dim_date"
+    from "northwind_dw"."main_warehouse"."dim_date"
 )
 
 select

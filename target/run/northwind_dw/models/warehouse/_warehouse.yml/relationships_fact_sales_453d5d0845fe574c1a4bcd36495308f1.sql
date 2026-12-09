@@ -13,13 +13,13 @@
 
 with child as (
     select product_key as from_field
-    from "northwind_dw"."warehouse"."fact_sales"
+    from "northwind_dw"."main_warehouse"."fact_sales"
     where product_key is not null
 ),
 
 parent as (
     select product_key as to_field
-    from "northwind_dw"."warehouse"."dim_product"
+    from "northwind_dw"."main_warehouse"."dim_product"
 )
 
 select

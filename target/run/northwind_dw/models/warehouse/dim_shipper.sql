@@ -2,7 +2,7 @@
     
 
     create  table
-      "northwind_dw"."warehouse"."dim_shipper__dbt_tmp"
+      "northwind_dw"."main_warehouse"."dim_shipper__dbt_tmp"
   
     
     as (

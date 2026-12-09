@@ -4,6 +4,6 @@
     {%- elif custom_schema_name | trim == 'staging' -%}
         {{ target.schema }}_staging
     {%- else -%}
-        {{ custom_schema_name | trim }}
+        {{ target.schema }}_{{ custom_schema_name | trim }}
     {%- endif -%}
 {%- endmacro %}

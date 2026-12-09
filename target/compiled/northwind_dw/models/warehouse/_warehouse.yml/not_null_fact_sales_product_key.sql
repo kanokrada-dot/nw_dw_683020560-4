@@ -5,7 +5,7 @@
 
 
 select product_key
-from "northwind_dw"."warehouse"."fact_sales"
+from "northwind_dw"."main_warehouse"."fact_sales"
 where product_key is null
 
 
